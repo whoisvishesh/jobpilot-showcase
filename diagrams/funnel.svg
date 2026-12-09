@@ -1,42 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="420" viewBox="0 0 880 420" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
-  <rect x="0" y="0" width="880" height="420" fill="#ffffff"/>
-  <text x="24" y="36" font-size="19" font-weight="700" fill="#1a1030">The funnel — what the machine produced</text>
-  <text x="24" y="58" font-size="13" fill="#6b6480">Oct 26 → Dec 3, 2026 · 9 source families · runs by one person on free tiers</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="480" viewBox="0 0 880 480" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <rect x="0" y="0" width="880" height="480" fill="#ffffff"/>
+  <text x="24" y="36" font-size="19" font-weight="700" fill="#1a1030">The funnel — what the machine produced in cycle 1</text>
+  <text x="24" y="58" font-size="13" fill="#6b6480">Oct 26 → Dec 3, 2026 · 9 source families · one person, free tiers</text>
 
-  <!-- rows: y = 84 + i*52 ; bar x=24 ; max width 560 for 749 -->
-  <!-- 1. Aggregated -->
-  <text x="24" y="76" font-size="14" fill="#3a3550">Aggregated &amp; deduplicated from 9 sources</text>
-  <rect x="24" y="84" width="560" height="26" rx="6" fill="#7c5cff"/>
-  <text x="596" y="103" font-size="15" font-weight="700" fill="#1a1030">749</text>
+  <!-- ============ THE MACHINE ============ -->
+  <text x="24" y="90" font-size="11.5" font-weight="700" letter-spacing="1.5" fill="#7c5cff">THE MACHINE — RUNS AUTOMATICALLY</text>
 
-  <!-- 2. Scored -->
-  <text x="24" y="128" font-size="14" fill="#3a3550">LLM-scored (fit + ATS) — 448 skipped by the scope gate before any spend</text>
-  <rect x="24" y="136" width="225" height="26" rx="6" fill="#8d6bff"/>
-  <text x="261" y="155" font-size="15" font-weight="700" fill="#1a1030">301</text>
-  <text x="300" y="155" font-size="12" fill="#8a84a0">40% of fetch</text>
+  <text x="24" y="116" font-size="14" fill="#3a3550">Aggregated &amp; deduplicated from 9 source families</text>
+  <rect x="24" y="124" width="560" height="26" rx="6" fill="#7c5cff"/>
+  <text x="596" y="143" font-size="15" font-weight="700" fill="#1a1030">749</text>
 
-  <!-- 3. Fit >= 70 -->
-  <text x="24" y="180" font-size="14" fill="#3a3550">Strong fit (score ≥ 70)</text>
-  <rect x="24" y="188" width="107" height="26" rx="6" fill="#a184ff"/>
-  <text x="143" y="207" font-size="15" font-weight="700" fill="#1a1030">143</text>
-  <text x="182" y="207" font-size="12" fill="#8a84a0">19%</text>
+  <text x="24" y="168" font-size="14" fill="#3a3550">Survived the scope gate → LLM-scored (fit + ATS) · 448 skipped before any spend</text>
+  <rect x="24" y="176" width="225" height="26" rx="6" fill="#8d6bff"/>
+  <text x="261" y="195" font-size="15" font-weight="700" fill="#1a1030">301</text>
+  <text x="300" y="195" font-size="12" fill="#8a84a0">40% of fetch</text>
 
-  <!-- 4. Fit >= 80 -->
-  <text x="24" y="232" font-size="14" fill="#3a3550">High fit (score ≥ 80) — auto-Slack-alerted</text>
-  <rect x="24" y="240" width="33" height="26" rx="6" fill="#b9a3ff"/>
-  <text x="69" y="259" font-size="15" font-weight="700" fill="#1a1030">44</text>
+  <text x="24" y="220" font-size="14" fill="#3a3550">Strong fit (score ≥ 70)</text>
+  <rect x="24" y="228" width="107" height="26" rx="6" fill="#a184ff"/>
+  <text x="143" y="247" font-size="15" font-weight="700" fill="#1a1030">143</text>
+  <text x="182" y="247" font-size="12" fill="#8a84a0">47% of scored</text>
 
-  <!-- 5. Tailored drafts -->
-  <text x="24" y="284" font-size="14" fill="#3a3550">Tailored Gmail drafts — LaTeX resume per JD, human-reviewed</text>
-  <rect x="24" y="292" width="25" height="26" rx="6" fill="#2ea36c"/>
-  <text x="61" y="311" font-size="15" font-weight="700" fill="#1a1030">33</text>
+  <text x="24" y="272" font-size="14" fill="#3a3550">High fit (score ≥ 80) — auto-Slack-alerted</text>
+  <rect x="24" y="280" width="33" height="26" rx="6" fill="#b9a3ff"/>
+  <text x="69" y="299" font-size="15" font-weight="700" fill="#1a1030">44</text>
+  <text x="108" y="299" font-size="12" fill="#8a84a0">top 15% of scored</text>
 
-  <!-- 6. Applied -->
-  <text x="24" y="336" font-size="14" fill="#3a3550">Applied — every one reviewed by a human first</text>
-  <rect x="24" y="344" width="8" height="26" rx="3" fill="#1c7f50"/>
-  <text x="44" y="363" font-size="15" font-weight="700" fill="#1a1030">2</text>
-  <text x="66" y="363" font-size="12" fill="#8a84a0">this cycle · the board carries the top of the pile</text>
+  <!-- divider -->
+  <line x1="24" y1="322" x2="856" y2="322" stroke="#e8e5f2" stroke-width="1"/>
+  <text x="24" y="342" font-size="11.5" font-weight="700" letter-spacing="1.5" fill="#1c7f50">THE HUMAN — BY DESIGN, NOTHING AUTO-SENDS</text>
 
-  <line x1="24" y1="384" x2="856" y2="384" stroke="#e8e5f2" stroke-width="1"/>
-  <text x="24" y="404" font-size="12.5" fill="#6b6480">Also: 2,900+ workflow executions · 234 full JDs extracted · 1,015 errors logged and triaged to zero-in-24h · 0 emails ever auto-sent</text>
+  <text x="24" y="368" font-size="14" fill="#3a3550">Tailored Gmail drafts — LaTeX resume rewritten per JD + 2 outreach framings, every one human-reviewed</text>
+  <rect x="24" y="376" width="25" height="26" rx="6" fill="#2ea36c"/>
+  <text x="61" y="395" font-size="15" font-weight="700" fill="#1a1030">33</text>
+  <text x="94" y="395" font-size="12.5" font-weight="600" fill="#1c7f50">← the output: a ready-to-apply queue</text>
+
+  <line x1="24" y1="424" x2="856" y2="424" stroke="#e8e5f2" stroke-width="1"/>
+  <text x="24" y="446" font-size="12.5" fill="#3a3550"><tspan font-weight="700">Read it right:</tspan> the machine compresses 749 unknown postings into a 44-job hot list and 33 ready-to-send packages. Applying is a human decision — the board reset Dec 3 began cycle 2, and the queue carries forward.</text>
+  <text x="24" y="466" font-size="12.5" fill="#6b6480">Also: 2,900+ workflow executions · 234 full JDs extracted · 1,015 errors logged &amp; triaged · 0 emails ever auto-sent</text>
 </svg>

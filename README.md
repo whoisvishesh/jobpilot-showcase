@@ -8,7 +8,7 @@
 
 ![The funnel](diagrams/funnel.svg)
 
-Every number is real, from the production tracker (Oct 26 → Dec 3, 2026). The shape is the point: **a scope gate kills 60% of fetched jobs before a single token is spent**, and everything downstream gets progressively more expensive — and more human.
+The funnel is **cycle 1** (Oct 26 → Dec 3, from the archived tracker). The shape is the point: **a scope gate kills 60% of fetched jobs before a single token is spent**, and the machine's output isn't applications — it's a 44-job hot list and **33 ready-to-send packages** (tailored resume + drafted outreach, every one human-reviewed). Applying is a human decision by design: the board reset on Dec 3 started cycle 2, and the ready queue carries forward.
 
 | Operations behind the funnel | |
 |---|---|
