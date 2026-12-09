@@ -1,0 +1,60 @@
+flowchart TB
+    subgraph ACQ["📡 ACQUISITION — n8n main orchestrator"]
+        LI["LinkedIn guest search<br/>(free, 4 pages)"]
+        ATS["ATS boards<br/>25+ Greenhouse · 3 Lever · 4 Ashby"]
+        REM["RemoteOK · Remotive · Himalayas<br/>(keyless JSON)"]
+        WWR["WeWorkRemotely<br/>(RSS)"]
+        HN["Hacker News<br/>who-is-hiring (Algolia)"]
+        GJ["Google Jobs<br/>(SerpAPI, 100/mo budget)"]
+        INTAKE["Direct-post intake<br/>text · link · screenshot"]
+        DEDupe["Dedupe<br/>URL → company / title"]
+    end
+
+    subgraph SUB["⚙️ PER-JOB SUB-WORKFLOW (fan-out ×N, async)"]
+        GATE["🧠 AI GATE<br/>scope verdict first<br/>then fitScore + atsScore<br/>+ summary + missing skills"]
+        TAILOR["✍️ TAILOR AGENT<br/>resume → LaTeX per JD"]
+        LATEX["📄 latex-compiler container<br/>one-page gate at PDF level"]
+        POC["🔎 POC DISCOVERY<br/>verify email · careers@ fallback<br/>(labeled 'guessed')"]
+        DRAFT["✉️ EMAIL COMPOSER<br/>3 recorded formats → 2 framings/job"]
+        GM["Gmail DRAFT<br/>(never sent)"]
+        ERR["📋 job_errors<br/>node-level attribution"]
+      end
+
+    subgraph OPS["🖥️ OPS PLANE — dashboard (Node 22, zero deps)"]
+        BOARD["Job board UI<br/>match tiers · filters · bulk actions"]
+        ENGINE["Pipeline engine<br/>FETCH→GATE→TAILOR→POC→DRAFT→AUDIT"]
+        TRIAGE["Errors-by-cause triage<br/>+ run analytics"]
+        PILOT["💬 Pilot chat<br/>(live-state LLM ops agent)"]
+        SLACK["Slack bot<br/>(Socket Mode — nothing exposed)"]
+        SYNC["Board ↔ Sheets sync<br/>upsert by URL + status mapping"]
+    end
+
+    DR["Google Drive<br/>master resume + PDFs"]
+    SHEET["Google Sheets<br/>CRM — '(Inventory) Job-Hunt'26'"]
+
+    LI --> DEDupe
+    ATS --> DEDupe
+    REM --> DEDupe
+    WWR --> DEDupe
+    HN --> DEDupe
+    GJ --> DEDupe
+    INTAKE --> DEDupe
+    DEDupe -->|"1 execution per job"| GATE
+    GATE -->|"verdict = pass"| TAILOR
+    TAILOR --> LATEX --> POC --> DRAFT --> GM
+    GATE -.->|"any AI failure"| ERR
+    LATEX --> DR
+    DRAFT --> SHEET
+    SYNC <--> SHEET
+    SYNC <--> BOARD
+    BOARD --- ENGINE
+    BOARD --- TRIAGE
+    BOARD --- PILOT
+    SLACK -->|"paste → intake"| DEDupe
+    SLACK -->|"run summaries<br/>+ >=80 match alerts"| OPS
+
+    style ACQ fill:#171230,stroke:#3d2a70,color:#e8e0f8
+    style SUB fill:#1a1030,stroke:#5b2a70,color:#e8e0f8
+    style OPS fill:#101828,stroke:#2a4a70,color:#e8e0f8
+    style GM fill:#10291f,stroke:#2c4a38,color:#7ee2a8
+    style ERR fill:#2d141c,stroke:#4d2434,color:#ff9db3
