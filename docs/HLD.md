@@ -1,6 +1,6 @@
 # High-Level Design — JobPilot
 
-**Status:** production (running daily since Oct 25 2026) · **Owner:** Vishesh Chintan
+**Status:** production (running daily Oct 26 → Dec 3, 2026) · **Owner:** Vishesh Chintan
 
 ## 1. What it is
 
