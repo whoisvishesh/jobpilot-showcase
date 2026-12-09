@@ -1,0 +1,16 @@
+flowchart LR
+    F["📡 FETCH<br/>9 sources · dedupe<br/>URL → company/title"] --> G["🧠 GATE + SCORE<br/>verdict first · then<br/>fit + ATS scores"]
+    G -->|"pass + score"| T["✍️ TAILOR<br/>LaTeX per JD<br/>→ compile → 1-page gate"]
+    T --> P["🔎 POC<br/>discover · verify<br/>label guesses"]
+    P --> D["✉️ DRAFT<br/>2 framings · house style<br/>Gmail drafts only"]
+    D --> A["✅ AUDIT<br/>artifact checklist<br/>→ ready"]
+    G -->|"out of scope"| S["⏭️ skipped<br/>(zero scoring spend)"]
+    F -.->|"45s timeout · sequential"| B["Batch scorer<br/>226 backlog @ ~9/min"]
+    style F fill:#171230,stroke:#3d2a70,color:#e8e0f8
+    style G fill:#1a1030,stroke:#5b2a70,color:#e8e0f8
+    style T fill:#1a1030,stroke:#5b2a70,color:#e8e0f8
+    style P fill:#1a1030,stroke:#5b2a70,color:#e8e0f8
+    style D fill:#1a1030,stroke:#5b2a70,color:#e8e0f8
+    style A fill:#10291f,stroke:#2c4a38,color:#7ee2a8
+    style S fill:#2d141c,stroke:#4d2434,color:#ff9db3
+    style B fill:#0f0b1a,stroke:#3d2a70,color:#cdb6fa
