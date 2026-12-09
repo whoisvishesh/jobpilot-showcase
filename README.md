@@ -1,67 +1,59 @@
 # JobPilot 🛩️ — I built a GTM engine, then pointed it at my own job hunt
 
-> **The pitch:** GTM engineers build the machine — lead gen → enrichment → scoring → outreach → CRM sync → observability. I built exactly that machine and aimed it at the hardest sale there is: getting hired. **6 weeks, 749 jobs, 2,900+ workflow executions, one person, free tiers, and 0 emails ever auto-sent.**
-
-This is the public write-up of **JobPilot**, an agentic job-hunt pipeline I run daily on n8n. The full implementation (sanitized n8n workflow exports + the zero-dependency ops dashboard) lives in a private repo — this one tells the story and shows the work.
+> GTM engineers build the machine: lead gen → enrichment → scoring → outreach → CRM sync → observability. I built that machine and aimed it at the hardest sale there is — **getting hired**. This is the public story of the n8n pipeline I ran daily for 6 weeks. The full implementation lives in a [private repo](https://github.com/whoisvishesh/jobpilot).
 
 ---
 
-## The numbers (Oct 26 → Dec 3, 2026 — all real)
+## The outcome
 
-| | |
+![The funnel](diagrams/funnel.svg)
+
+Every number is real, from the production tracker (Oct 26 → Dec 3, 2026). The shape is the point: **a scope gate kills 60% of fetched jobs before a single token is spent**, and everything downstream gets progressively more expensive — and more human.
+
+| Operations behind the funnel | |
 |---|---|
-| **749 jobs** aggregated & deduplicated | from 9 source families: LinkedIn, Google Jobs, 25+ ATS boards (Greenhouse/Lever/Ashby), WeWorkRemotely, Hacker News, RemoteOK, Remotive, Himalayas, direct-post intake |
-| **2,900+ workflow executions** | fan-out architecture — every job is its own sub-workflow run |
-| **301 jobs LLM-scored** | dual scores (fit + ATS coverage); 143 ≥ 70, 44 ≥ 80 → auto-Slack-alerted |
-| **33 tailored Gmail drafts** | LaTeX resume re-written per JD, compiled to a one-page PDF, attached — every draft human-reviewed |
-| **1,015 errors logged → triaged** | grouped by cause in the ops console; attribution down to the failing node |
-| **234 full job descriptions** extracted & stored | JSON-LD + page scraping with entity decoding |
-| **0 emails auto-sent. Ever.** | drafts only; guessed recipients are labeled and never stored |
+| **2,900+** n8n executions | every job is its own sub-workflow run — one bad JD can't kill a batch |
+| **234** full job descriptions extracted | JSON-LD + page scraping, entity-decoded |
+| **1,015** errors logged → triaged | grouped by cause, attributed to the failing node, zero unhandled in the last 24h of operation |
+| **0** emails auto-sent. Ever. | drafts only; guessed recipients are labeled and never stored |
 
----
-
-## What it does
+## How it works
 
 ```
-FETCH          9 sources → dedupe (URL, then company|title) → land on the board
-GATE + SCORE   LLM scope-verdict first (don't spend tokens on out-of-scope jobs),
-               then fitScore + atsScore + missing skills + summary
-TAILOR         resume rewritten in LaTeX for this JD → compiled → one-page check
-POC            hiring-manager discovery → email verification → careers@ fallback (labeled "guessed")
-DRAFT          2 email framings per job (application + cold intro), house style
-               recorded from my real sent mail — never the AI's generic voice
-AUDIT          checklist gate before a row is marked ready
+FETCH    9 sources → dedupe (URL, then company|title) → land on the board
+GATE     LLM scope verdict first — out-of-scope jobs never touch paid scoring
+SCORE    fitScore + atsScore + missing skills + summary, tiered Ready/Maybe/Low
+TAILOR   resume rewritten in LaTeX per JD → compiled → one-page check
+POC      hiring-manager discovery → email verification → careers@ fallback (labeled "guessed")
+DRAFT    2 outreach framings per job, house style recorded from my real sent mail
+AUDIT    checklist gate before a row is marked ready
 ```
 
-Every stage is idempotent, re-runnable, and logged.
+Full detail: [LLD: the pipeline stage machine](docs/LLD-pipeline.md)
 
-## Architecture
+## The system
 
-![JobPilot HLD](diagrams/hld.png)
+![HLD](diagrams/hld.png)
 
-Three planes: **Acquisition** (the n8n orchestrator fans out one sub-workflow execution per job), **Decision & outreach** (scope gate → scoring → LaTeX tailor → POC discovery → Gmail drafts, unsent), and **Ops** (a zero-dependency Node.js dashboard: board, error triage, run analytics, Slack bot via Socket Mode, two-way Google Sheets sync).
+Three planes: **Acquisition** (the n8n orchestrator — 9 source families, one sub-workflow execution per job), **Decision & outreach** (scope gate → scoring → LaTeX tailoring → POC discovery → Gmail drafts, unsent), **Ops** (zero-dependency Node.js dashboard: board, error triage, run analytics, Slack bot, two-way Sheets sync). Design rationale: [HLD.md](docs/HLD.md)
 
-Deep dives: [HLD.md](docs/HLD.md) · [LLD: the pipeline stage machine](docs/LLD-pipeline.md) · [LLD: board↔sheet sync](docs/LLD-sync.md)
+## The real workflows — not slideware
 
-## What it looks like
+The diagram above is the system; these are the actual editor graphs. Same stages, real wiring:
 
-| The board — match tiers, one-click apply | The agentic pipeline — 6 stages, per-job audit |
+| Orchestrator — 30 nodes: 9 sources merge, then fan out | Per-job sub-workflow — 32 nodes, 3 AI agents |
 |---|---|
-| ![board](screenshots/board.png) | ![pipeline](screenshots/pipeline.png) |
+| ![orchestrator canvas](screenshots/workflow-orchestrator.png) | ![process-one-job canvas](screenshots/workflow-process-one-job.png) |
 
-| Error triage grouped by cause | Run analytics |
-|---|---|
-| ![errors](screenshots/errors.png) | ![runs](screenshots/runs.png) |
+Left: rejections from Gmail sync back onto the tracker, ATS boards / WWR / HN / LinkedIn feeds merge into one deduped stream, and every surviving job becomes its own execution (the source of those 2,900+ runs). Right: one job's full journey — JD extraction → scope gate → scoring matrix → resume rewrite → LaTeX compile → one-page check → Gmail draft → tracker write.
 
-## The actual n8n workflows
+## Operating it
 
-Not a diagram — the real editor canvases. The orchestrator fans every job out to its own sub-workflow execution (that's where the 2,900+ runs come from):
+| The board — match tiers, human-in-the-loop apply | The pipeline view — per-stage, per-job state | Error triage — grouped by cause |
+|---|---|---|
+| ![board](screenshots/board.png) | ![pipeline](screenshots/pipeline.png) | ![errors](screenshots/errors.png) |
 
-| Main orchestrator — 30 nodes, 9 sources | Per-job sub-workflow — 32 nodes, 3 AI agents |
-|---|---|
-| ![orchestrator](screenshots/workflow-orchestrator.png) | ![process one job](screenshots/workflow-process-one-job.png) |
-
-On the right: JD extraction → scope gate → scoring matrix → resume rewrite → LaTeX compile → one-page check → Gmail draft → tracker write. The sanitized, importable exports of both live in the private repo.
+More in [screenshots/](screenshots/) — run analytics, direct-post intake, archive.
 
 ## Why this is GTM engineering
 
@@ -78,15 +70,15 @@ On the right: JD extraction → scope gate → scoring matrix → resume rewrite
 
 Full mapping: [GTM-MAPPING.md](docs/GTM-MAPPING.md)
 
-## War stories (running it daily broke it in ways no tutorial covers)
+## What running it taught me
 
-Full post-mortems in [INSIGHTS.md](docs/INSIGHTS.md). Teasers:
+Daily operation broke it in ways no tutorial covers — full post-mortems in [INSIGHTS.md](docs/INSIGHTS.md):
 
-1. **The LLM gateway fell over under parallel load** → replaced per-job fan-out scoring with a sequential batch scorer, per-row 45s timeouts. 226-row backlog cleared at ~9 jobs/min.
-2. **Gmail drafts went out with no recipient** → the draft node read `options.sendTo` only; the parameter sat at the top level, silently ignored. Found by auditing 38 drafts against Gmail.
-3. **A 6,371-job source was silently reduced to ~1 per run** → a `FRESH_HOURS = 48` filter contradicted its own 30-day comment. Fail-closed bugs are invisible until you diff against raw source data.
-4. **Reasoning models eat token budgets before writing** → `reasoning_content` consumed 1,200–1,600-token caps, returning empty extractions.
-5. **Config drift broke scoring silently** → two data-table nodes lost their parameters; every sub-run "succeeded" while writing nothing. The fix came from reading the error telemetry the system itself was already logging.
+1. **LLM gateway fell over under parallel load** → sequential batch scorer, 45s per-row timeouts. 226-row backlog cleared at ~9 jobs/min.
+2. **Drafts went out with no recipient** → the Gmail node read `options.sendTo` only; the parameter sat one level up, silently ignored. Caught by auditing 38 drafts against Gmail (32 verified, 6 ghosts re-undone).
+3. **A 6,371-job source quietly shrank to ~1 per run** → a `FRESH_HOURS = 48` filter contradicted its own 30-day comment. Fail-closed bugs are invisible until you diff against raw source data.
+4. **Reasoning models ate the token budget before writing** → `reasoning_content` consumed 1,200–1,600-token caps, returning empty extractions. Gate before you score.
+5. **Config drift broke scoring silently** → two data-table nodes lost their parameters; every run "succeeded" while writing nothing. The fix came from the error telemetry the system was already logging.
 
 ## Safety by design
 
