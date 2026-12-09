@@ -6,7 +6,7 @@ Numbers first, then the post-mortems. Everything below is from real production t
 
 | Metric | Value | Context |
 |---|---|---|
-| Jobs processed | **749** | Oct 26 → Dec 3, ~5.5 weeks, manual runs |
+| Jobs processed | **749** | Oct 26 → Dec 3, ~6 weeks, manual runs |
 | Workflow executions | **2,900+** | fan-out: every job = its own sub-execution |
 | LLM-scored jobs | **301** | 143 ≥ 70, 44 ≥ 80 (top 86) |
 | Full JDs extracted | **234** | JSON-LD + page scraping, entity-decoded |
@@ -28,7 +28,7 @@ Numbers first, then the post-mortems. Everything below is from real production t
 
 ### 2. Drafts with no recipient
 **Symptom:** several Gmail drafts had empty To fields.
-**Root cause:** n8n's Gmail draft-create path (typeVersion 2.x) reads the recipient from `options.sendTo` **only**. The workflow set `sendTo` at the parameter top level — silently ignored. Found by auditing 38 drafts against Gmail's API (32 verified, 6 ghosts re-undone).
+**Root cause:** n8n's Gmail draft-create path (typeVersion 2.x) reads the recipient from `options.sendTo` **only**. The workflow set `sendTo` at the parameter top level — silently ignored. Found by auditing all 38 draft records against Gmail's API (32 verified, 6 ghosts repaired).
 **Fix:** moved the parameter into `options` in both draft nodes; added a compose-timeout watcher that stops hung builds; added a draftId write-back column so the board shows exactly which Gmail draft exists per row.
 **Lesson:** *node-schema quirks beat "the wiring looked right". When a platform offers a v2 node schema, parameter placement IS the API. Audit outputs against the source system — the tracker said drafted; Gmail was the truth.*
 

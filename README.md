@@ -15,6 +15,7 @@ The funnel is **cycle 1** (Oct 26 → Dec 3, from the archived tracker). The sha
 | **2,900+** n8n executions | every job is its own sub-workflow run — one bad JD can't kill a batch |
 | **234** full job descriptions extracted | JSON-LD + page scraping, entity-decoded |
 | **1,015** errors logged → triaged | grouped by cause, attributed to the failing node, zero unhandled in the last 24h of operation |
+| **80+** follow-ups dispatched in one day | human-gated tranches of existing drafts, every send verified in-thread |
 | **0** emails auto-sent. Ever. | drafts only; guessed recipients are labeled and never stored |
 
 ## How it works
@@ -53,7 +54,7 @@ Left: rejections from Gmail sync back onto the tracker, ATS boards / WWR / HN / 
 |---|---|---|
 | ![board](screenshots/board.png) | ![pipeline](screenshots/pipeline.png) | ![errors](screenshots/errors.png) |
 
-More in [screenshots/](screenshots/) — run analytics, direct-post intake, archive.
+More in [screenshots/](screenshots/) — run analytics (runs.png).
 
 ## Why this is GTM engineering
 
@@ -75,14 +76,26 @@ Full mapping: [GTM-MAPPING.md](docs/GTM-MAPPING.md)
 Daily operation broke it in ways no tutorial covers — full post-mortems in [INSIGHTS.md](docs/INSIGHTS.md):
 
 1. **LLM gateway fell over under parallel load** → sequential batch scorer, 45s per-row timeouts. 226-row backlog cleared at ~9 jobs/min.
-2. **Drafts went out with no recipient** → the Gmail node read `options.sendTo` only; the parameter sat one level up, silently ignored. Caught by auditing 38 drafts against Gmail (32 verified, 6 ghosts re-undone).
+2. **Drafts went out with no recipient** → the Gmail node read `options.sendTo` only; the parameter sat one level up, silently ignored. Caught by auditing 38 draft records against Gmail (32 verified, 6 ghosts repaired).
 3. **A 6,371-job source quietly shrank to ~1 per run** → a `FRESH_HOURS = 48` filter contradicted its own 30-day comment. Fail-closed bugs are invisible until you diff against raw source data.
 4. **Reasoning models ate the token budget before writing** → `reasoning_content` consumed 1,200–1,600-token caps, returning empty extractions. Gate before you score.
 5. **Config drift broke scoring silently** → two data-table nodes lost their parameters; every run "succeeded" while writing nothing. The fix came from the error telemetry the system was already logging.
 
+## The cadence layer — drafts → delivered
+
+A draft isn't a finish line. On top of the pipeline runs a dispatch and
+follow-up layer: human-gated tranches of existing drafts, every send
+verified in-thread, a 72h follow-up state machine with revert/reject/bounce
+exit paths, and a do-not-retry list built from bounce taxonomy — including
+one honest post-mortem where a retry loop fired 27 duplicate sends, and the
+idempotency lesson that came out of it.
+
+Full detail: [The cadence layer](docs/OUTREACH.md)
+
 ## Safety by design
 
 - **Nothing auto-sends.** Gmail drafts only; recipient review is a human step.
+- **Sends are human-gated.** Dispatch happens only on explicit go, one tranche at a time, each send verified in-thread.
 - **Guessed recipients are never stored** — labeled `guessed — verify`, prefill only.
 - **Manual tracking columns are sacred** — automation never touches applied/rejected status.
 - **Changes ride staging** with a diff; production promotion requires typing `PUSH TO PROD`; every push is backed up first.
